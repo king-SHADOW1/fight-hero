@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 void main() { runApp(FightHeroApp()); }
 
-// CONFIG - الشخصيات بالصور مش رسم
 List<Map<String, dynamic>> HEROES = [
   {"name": "SHADOW", "ar": "شادو", "img": "assets/shadow.png", "hp": 90, "speed": 3.2, "skill": "خطوة الظل", "desc": "بيختفي 3 ثواني", "tilt": 0.15},
   {"name": "KENGO", "ar": "كينغو", "img": "assets/kengo.png", "hp": 100, "speed": 2.8, "skill": "تمزيق الظل", "desc": "بيمزق الظل بسيفه", "tilt": 0.25},
@@ -35,7 +34,6 @@ class LobbyState extends State<LobbyPage> with SingleTickerProviderStateMixin {
   }
   @override
   void dispose() { ctrl.dispose(); super.dispose(); }
-
   @override
   Widget build(BuildContext context) {
     var hero = HEROES[selected];
@@ -61,9 +59,7 @@ class LobbyState extends State<LobbyPage> with SingleTickerProviderStateMixin {
                   Expanded(
                     child: Stack(
                       children: [
-                        // خلفية ليل
                         Positioned.fill(child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF0B0B12), Color(0xFF1A0A1A)], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
-                        // الشخصية صورة حقيقية - مش رسم
                         Center(
                           child: AnimatedBuilder(
                             animation: ctrl,
@@ -149,7 +145,6 @@ class LobbyState extends State<LobbyPage> with SingleTickerProviderStateMixin {
   }
 }
 
-// ============ GAME - منظور مايل + جويستيك + لوت ============
 class GamePage extends StatefulWidget {
   final Map<String, dynamic> hero;
   GamePage({required this.hero});
@@ -177,12 +172,14 @@ class GameState extends State<GamePage> with SingleTickerProviderStateMixin {
     hp = widget.hero["hp"];
     animCtrl = AnimationController(vsync: this, duration: Duration(milliseconds: 300))..repeat(reverse: true);
     Random r = Random();
-    for (int i = 0; i < 7; i++) enemies.add({"x": 200.0 + r.nextInt(900).toDouble(), "y": 200.0 + r.nextInt(900).toDouble(), "hp": 50});
+    for (int i = 0; i < 7; i++) {
+      enemies.add({"x": 200.0 + r.nextInt(900).toDouble(), "y": 200.0 + r.nextInt(900).toDouble(), "hp": 50});
+    }
     loots = [
-      {"x": 500.0, "y": 400.0, "name": "Katana", "icon": "🗡️"},
-      {"x": 800.0, "y": 700.0, "name": "Hero Gun", "icon": "🔫"},
-      {"x": 300.0, "y": 800.0, "name": "Kunai", "icon": "🔪"},
-      {"x": 900.0, "y": 300.0, "name": "Medkit", "icon": "💊"},
+      {"x": 500.0, "y": 400.0, "name": "Katana", "icon": "Katana"},
+      {"x": 800.0, "y": 700.0, "name": "Hero Gun", "icon": "Gun"},
+      {"x": 300.0, "y": 800.0, "name": "Kunai", "icon": "Kunai"},
+      {"x": 900.0, "y": 300.0, "name": "Medkit", "icon": "Med"},
     ];
     timer = Timer.periodic(Duration(milliseconds: 30), (t) {
       if (!mounted) return;
@@ -197,7 +194,8 @@ class GameState extends State<GamePage> with SingleTickerProviderStateMixin {
         camX = px - 200;
         camY = py - 150;
         for (var e in enemies) {
-          double dx = px - e["x"], dy = py - e["y"];
+          double dx = px - e["x"];
+          double dy = py - e["y"];
           double d = sqrt(dx * dx + dy * dy);
           if (d > 10) { e["x"] += dx / d * 0.8; e["y"] += dy / d * 0.8; }
           if (d < 50) hp -= 1;
@@ -207,7 +205,8 @@ class GameState extends State<GamePage> with SingleTickerProviderStateMixin {
         for (var b in List.from(bullets)) {
           for (var e in List.from(enemies)) {
             if ((b["x"] - e["x"]).abs() < 40 && (b["y"] - e["y"]).abs() < 40) {
-              e["hp"] -= 25; bullets.remove(b);
+              e["hp"] -= 25;
+              bullets.remove(b);
               if (e["hp"] <= 0) { enemies.remove(e); kills++; }
               break;
             }
@@ -215,8 +214,11 @@ class GameState extends State<GamePage> with SingleTickerProviderStateMixin {
         }
         for (var l in List.from(loots)) {
           if ((l["x"] - px).abs() < 45 && (l["y"] - py).abs() < 45) {
-            if (l["name"] == "Medkit") hp = (hp + 30).clamp(0, 100);
-            else weapon = l["name"];
+            if (l["name"] == "Medkit") {
+              hp = (hp + 30).clamp(0, 100);
+            } else {
+              weapon = l["name"];
+            }
             loots.remove(l);
           }
         }
@@ -224,6 +226,7 @@ class GameState extends State<GamePage> with SingleTickerProviderStateMixin {
       });
     });
   }
+
   @override
   void dispose() { timer.cancel(); animCtrl.dispose(); super.dispose(); }
 
@@ -231,12 +234,15 @@ class GameState extends State<GamePage> with SingleTickerProviderStateMixin {
     if (dx == 0 && dy == 0) dx = 1;
     setState(() { bullets.add({"x": px, "y": py, "dx": dx, "dy": dy}); });
   }
+
   void useSkill() {
     setState(() {
       if (widget.hero["name"] == "NOOR") hp = (hp + 30).clamp(0, 100);
-      if (widget.hero["name"] == "SHADOW") { px += 120; }
+      if (widget.hero["name"] == "SHADOW") px += 120;
       if (widget.hero["name"] == "KENGO") {
-        for (var e in enemies) { if ((e["x"] - px).abs() < 120 && (e["y"] - py).abs() < 120) e["hp"] -= 50; }
+        for (var e in enemies) {
+          if ((e["x"] - px).abs() < 120 && (e["y"] - py).abs() < 120) e["hp"] -= 50;
+        }
         enemies.removeWhere((e) => e["hp"] <= 0);
       }
     });
@@ -244,33 +250,77 @@ class GameState extends State<GamePage> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    if (hp <= 0) return Scaffold(backgroundColor: Colors.black, body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text("GAME OVER", style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900)), Text("Kills: $kills", style: TextStyle(color: Colors.white70)), SizedBox(height: 20), ElevatedButton(onPressed: () => Navigator.pop(context), child: Text("Back to Lobby"))]))));
-    if (enemies.isEmpty) return Scaffold(backgroundColor: Color(0xFF0B0B12), body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text("HERO WIN! 👑", style: TextStyle(color: Colors.amber, fontSize: 42, fontWeight: FontWeight.w900)), Text("Kills: $kills - Weapon: $weapon", style: TextStyle(color: Colors.white, fontSize: 18)), SizedBox(height: 20), ElevatedButton(onPressed: () => Navigator.pop(context), child: Text("Back to Lobby"))]))));
-
+    if (hp <= 0) {
+      return Scaffold(
+        backgroundColor: Colors.black,
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text("GAME OVER", style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900)),
+              Text("Kills: $kills", style: TextStyle(color: Colors.white70)),
+              SizedBox(height: 20),
+              ElevatedButton(onPressed: () => Navigator.pop(context), child: Text("Back to Lobby")),
+            ],
+          ),
+        ),
+      );
+    }
+    if (enemies.isEmpty) {
+      return Scaffold(
+        backgroundColor: Color(0xFF0B0B12),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text("HERO WIN!", style: TextStyle(color: Colors.amber, fontSize: 42, fontWeight: FontWeight.w900)),
+              Text("Kills: $kills - Weapon: $weapon", style: TextStyle(color: Colors.white, fontSize: 18)),
+              SizedBox(height: 20),
+              ElevatedButton(onPressed: () => Navigator.pop(context), child: Text("Back to Lobby")),
+            ],
+          ),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // الخريطة المميلة - 2.5D
           Transform(
             transform: Matrix4.identity()..setEntry(3, 2, 0.001)..rotateX(0.45),
             alignment: Alignment.center,
             child: Container(
-              width: double.infinity, height: double.infinity,
+              width: double.infinity,
+              height: double.infinity,
               color: Color(0xFF0F2A1A),
               child: Stack(
                 children: [
                   for (int i = 0; i < 20; i++)
-                    Positioned(left: (i * 173) % 1200 - camX * 0.5, top: (i * 211) % 1200 - camY * 0.5, child: Container(width: 60, height: 60, decoration: BoxDecoration(color: Colors.green.withOpacity(0.15), border: Border.all(color: Colors.green.withOpacity(0.2))))),
-                  // اللوت
+                    Positioned(
+                      left: (i * 173) % 1200 - camX * 0.5,
+                      top: (i * 211) % 1200 - camY * 0.5,
+                      child: Container(width: 60, height: 60, decoration: BoxDecoration(color: Colors.green.withOpacity(0.15), border: Border.all(color: Colors.green.withOpacity(0.2)))),
+                    ),
                   for (var l in loots)
-                    Positioned(left: l["x"] - camX, top: l["y"] - camY, child: Column(children: [Container(width: 50, height: 50, decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(12)), child: Center(child: Text(l["icon"], style: TextStyle(fontSize: 24)))), Text(l["name"], style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold))])),
-                  // الاعداء - صور؟ دلوقتي شكل نينجا احمر عشان يبانوا
+                    Positioned(
+                      left: l["x"] - camX,
+                      top: l["y"] - camY,
+                      child: Column(
+                        children: [
+                          Container(width: 50, height: 50, decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(12)), child: Center(child: Text(l["icon"], style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)))),
+                          Text(l["name"], style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                    ),
                   for (var e in enemies)
-                    Positioned(left: e["x"] - camX, top: e["y"] - camY, child: Container(width: 55, height: 80, decoration: BoxDecoration(color: Colors.red[900], borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white, width: 2)), child: Center(child: Text("ENEMY", style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold))))),
-                  // اللاعب - صورته الحقيقية
+                    Positioned(
+                      left: e["x"] - camX,
+                      top: e["y"] - camY,
+                      child: Container(width: 55, height: 80, decoration: BoxDecoration(color: Colors.red.shade900, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white, width: 2)), child: Center(child: Text("ENEMY", style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)))),
+                    ),
                   Positioned(
-                    left: px - camX - 35, top: py - camY - 55,
+                    left: px - camX - 35,
+                    top: py - camY - 55,
                     child: Transform.rotate(
                       angle: moving ? widget.hero["tilt"] : 0,
                       child: Transform.translate(
@@ -285,9 +335,16 @@ class GameState extends State<GamePage> with SingleTickerProviderStateMixin {
               ),
             ),
           ),
-          // HUD فوق
-          Positioned(top: 10, left: 12, right: 12, child: Row(children: [Container(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)), child: Text("HP $hp | Kills $kills | ${widget.hero["name"]} | $weapon", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12))), Spacer(), Container(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)), child: Text("Alive ${enemies.length}", style: TextStyle(color: Colors.white, fontSize: 12)))])),
-          // جويستيك - شمال
+          Positioned(
+            top: 10, left: 12, right: 12,
+            child: Row(
+              children: [
+                Container(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)), child: Text("HP $hp | Kills $kills | ${widget.hero["name"]} | $weapon", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12))),
+                Spacer(),
+                Container(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)), child: Text("Alive ${enemies.length}", style: TextStyle(color: Colors.white, fontSize: 12))),
+              ],
+            ),
+          ),
           Positioned(
             bottom: 20, left: 20,
             child: GestureDetector(
@@ -296,7 +353,6 @@ class GameState extends State<GamePage> with SingleTickerProviderStateMixin {
               child: Container(width: 120, height: 120, decoration: BoxDecoration(color: Colors.white24, shape: BoxShape.circle, border: Border.all(color: Colors.white54, width: 2)), child: Center(child: Container(width: 50, height: 50, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle)))),
             ),
           ),
-          // ازرار - يمين
           Positioned(
             bottom: 20, right: 20,
             child: Row(
