@@ -12,9 +12,3 @@ dev_dependencies:
     sdk: flutter
 flutter:
   uses-material-design: true
-  assets:
-    - assets/shadow.png
-    - assets/kengo.png
-    - assets/limin.png
-    - assets/leo.png
-    - assets/noor.png
