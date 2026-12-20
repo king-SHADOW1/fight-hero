@@ -8,6 +8,15 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.22.0'
+      - name: Fix project
+        run: |
+          cp lib/main.dart main_backup.dart
+          cp pubspec.yaml pubspec_backup.yaml
+          flutter create -t app --project-name fight_hero --org com.fighthero.game temp_app
+          cp main_backup.dart temp_app/lib/main.dart
+          cp pubspec_backup.yaml temp_app/pubspec.yaml
+          cp -r temp_app/* ./
+          rm -rf temp_app main_backup.dart pubspec_backup.yaml
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
