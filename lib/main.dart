@@ -4,12 +4,13 @@ import 'package:flutter/material.dart';
 
 void main() { runApp(FightHeroApp()); }
 
+// الابطال - الوان بس، مش صور
 List<Map<String, dynamic>> HEROES = [
-  {"name": "SHADOW", "ar": "شادو", "img": "assets/shadow.png", "hp": 90, "speed": 3.2, "skill": "خطوة الظل", "desc": "بيختفي 3 ثواني", "tilt": 0.15},
-  {"name": "KENGO", "ar": "كينغو", "img": "assets/kengo.png", "hp": 100, "speed": 2.8, "skill": "تمزيق الظل", "desc": "بيمزق الظل بسيفه", "tilt": 0.25},
-  {"name": "LIMIN", "ar": "ليمين", "img": "assets/limin.png", "hp": 80, "speed": 3.6, "skill": "ضربة مركزة", "desc": "طلقة مضاعفة", "tilt": 0.10},
-  {"name": "LEO", "ar": "ليو", "img": "assets/leo.png", "hp": 100, "speed": 2.6, "skill": "درع البطل", "desc": "درع 5 ثواني", "tilt": 0.0},
-  {"name": "NOOR", "ar": "نور", "img": "assets/noor.png", "hp": 85, "speed": 2.9, "skill": "نور الشفاء", "desc": "بترجع 30 دم", "tilt": 0.05},
+  {"name": "SHADOW", "ar": "شادو", "c": Color(0xFF7B2FFF), "hp": 90, "speed": 3.2, "skill": "SHADOW STRIKE", "desc": "ضربة ظل 128"},
+  {"name": "KENGO", "ar": "كينغو", "c": Color(0xFFE53935), "hp": 100, "speed": 2.8, "skill": "SHADOW DASH", "desc": "اندفاع سريع"},
+  {"name": "LIMIN", "ar": "ليمين", "c": Color(0xFF00C853), "hp": 80, "speed": 3.6, "skill": "DOUBLE HIT", "desc": "ضربتين ورا بعض"},
+  {"name": "LEO", "ar": "ليو", "c": Color(0xFFFF9800), "hp": 100, "speed": 2.6, "skill": "HERO SHIELD", "desc": "درع 5 ثواني"},
+  {"name": "NOOR", "ar": "نور", "c": Color(0xFFFFD54F), "hp": 85, "speed": 2.9, "skill": "HEAL LIGHT", "desc": "بترجع 30 دم"},
 ];
 
 class FightHeroApp extends StatelessWidget {
@@ -17,6 +18,41 @@ class FightHeroApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(debugShowCheckedModeBanner: false, home: LobbyPage());
   }
+}
+
+// رسم النينجا بالكود - مش صورة
+class NinjaPainter extends CustomPainter {
+  final Color color;
+  final bool isEnemy;
+  final bool attacking;
+  NinjaPainter({required this.color, this.isEnemy = false, this.attacking = false});
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    final dark = Paint()..color = Colors.black;
+    double w = size.width, h = size.height;
+    // جسم
+    canvas.drawOval(Rect.fromLTWH(w * 0.3, h * 0.35, w * 0.4, h * 0.55), paint);
+    // راس
+    canvas.drawCircle(Offset(w * 0.5, h * 0.25), w * 0.22, dark);
+    canvas.drawCircle(Offset(w * 0.5, h * 0.25), w * 0.16, paint);
+    // عين
+    canvas.drawRect(Rect.fromLTWH(w * 0.38, h * 0.22, w * 0.24, h * 0.05), Paint()..color = Colors.white);
+    // سيف
+    if (attacking) {
+      canvas.drawRect(Rect.fromLTWH(w * 0.7, h * 0.1, w * 0.08, h * 0.8), Paint()..color = Colors.redAccent);
+    } else {
+      canvas.drawRect(Rect.fromLTWH(w * 0.68, h * 0.2, w * 0.06, h * 0.6), Paint()..color = Colors.grey.shade300);
+    }
+    // حزام
+    canvas.drawRect(Rect.fromLTWH(w * 0.3, h * 0.6, w * 0.4, h * 0.07), Paint()..color = Colors.red);
+    // علامة عدو
+    if (isEnemy) {
+      canvas.drawCircle(Offset(w * 0.5, h * 0.05), w * 0.08, Paint()..color = Colors.red);
+    }
+  }
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
 
 class LobbyPage extends StatefulWidget {
@@ -30,7 +66,7 @@ class LobbyState extends State<LobbyPage> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    ctrl = AnimationController(vsync: this, duration: Duration(milliseconds: 800))..repeat(reverse: true);
+    ctrl = AnimationController(vsync: this, duration: Duration(milliseconds: 900))..repeat(reverse: true);
   }
   @override
   void dispose() { ctrl.dispose(); super.dispose(); }
@@ -38,104 +74,83 @@ class LobbyState extends State<LobbyPage> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     var hero = HEROES[selected];
     return Scaffold(
-      backgroundColor: Color(0xFF0B0B12),
+      backgroundColor: Color(0xFF12001F),
       body: SafeArea(
-        child: Row(
+        child: Column(
           children: [
-            Expanded(
-              flex: 3,
-              child: Column(
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
                 children: [
-                  Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Row(
-                      children: [
-                        Text("FIGHT HERO", style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
-                        Spacer(),
-                        Container(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(20)), child: Text("12450 Coins | 890 Gems", style: TextStyle(color: Colors.amber, fontSize: 12))),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        Positioned.fill(child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF0B0B12), Color(0xFF1A0A1A)], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
-                        Center(
-                          child: AnimatedBuilder(
-                            animation: ctrl,
-                            builder: (_, __) => Transform.translate(
-                              offset: Offset(0, -4 + ctrl.value * 8),
-                              child: Image.asset(hero["img"], height: 320, fit: BoxFit.contain),
-                            ),
-                          ),
+                  Text("FIGHT HERO", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
+                  Spacer(),
+                  Container(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(20)), child: Text("12450  |  890", style: TextStyle(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.bold))),
+                ],
+              ),
+            ),
+            Text("SHADOW VALLEY", style: TextStyle(color: Colors.purpleAccent, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 3)),
+            Expanded(
+              child: Stack(
+                children: [
+                  Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF1A0033), Color(0xFFFF6D00), Color(0xFF2A0033)], begin: Alignment.topCenter, end: Alignment.bottomCenter))),
+                  Positioned(top: 20, right: 30, child: Container(width: 70, height: 70, decoration: BoxDecoration(color: Colors.white.withOpacity(0.9), shape: BoxShape.circle)))),
+                  Center(
+                    child: AnimatedBuilder(
+                      animation: ctrl,
+                      builder: (_, __) => Transform.translate(
+                        offset: Offset(0, -6 + ctrl.value * 12),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(width: 220, height: 260, child: CustomPaint(painter: NinjaPainter(color: hero["c"]))),
+                            SizedBox(height: 8),
+                            Text(hero["name"], style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900)),
+                            Text("${hero["ar"]} - ${hero["skill"]}", style: TextStyle(color: Colors.white70, fontSize: 14)),
+                            Text(hero["desc"], style: TextStyle(color: Colors.white54, fontSize: 12)),
+                            SizedBox(height: 10),
+                            Container(width: 200, child: Column(children: [
+                              Row(children: [Text("HP ${hero["hp"]}", style: TextStyle(color: Colors.white, fontSize: 11)), Expanded(child: Container(height: 8, margin: EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(10)), child: FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: hero["hp"] / 100, child: Container(decoration: BoxDecoration(color: Colors.purpleAccent, borderRadius: BorderRadius.circular(10))))))]),
+                              SizedBox(height: 6),
+                              Row(children: [Text("SPEED", style: TextStyle(color: Colors.white, fontSize: 11)), Expanded(child: Container(height: 8, margin: EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(10)), child: FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: hero["speed"] / 4, child: Container(decoration: BoxDecoration(color: Colors.orange, borderRadius: BorderRadius.circular(10))))))]),
+                            ])),
+                          ],
                         ),
-                        Positioned(
-                          bottom: 8, left: 0, right: 0,
-                          child: Column(
-                            children: [
-                              Text(hero["name"], style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
-                              Text("${hero["ar"]} - ${hero["skill"]}", style: TextStyle(color: Colors.white70, fontSize: 14)),
-                              Text(hero["desc"], style: TextStyle(color: Colors.white54, fontSize: 12)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    height: 68,
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    child: Row(
-                      children: [
-                        for (int i = 0; i < HEROES.length; i++)
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () => setState(() => selected = i),
-                              child: Container(
-                                margin: EdgeInsets.symmetric(horizontal: 4),
-                                padding: EdgeInsets.all(4),
-                                decoration: BoxDecoration(color: i == selected ? Colors.red : Colors.white10, borderRadius: BorderRadius.circular(12), border: Border.all(color: i == selected ? Colors.white : Colors.transparent, width: 2)),
-                                child: Column(
-                                  children: [
-                                    Expanded(child: Image.asset(HEROES[i]["img"], fit: BoxFit.contain)),
-                                    Text(HEROES[i]["name"], style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.all(10),
-                    child: Row(
-                      children: [
-                        for (var l in ["LOBBY", "HEROES", "WEAPONS", "EVENTS"])
-                          Expanded(child: Container(margin: EdgeInsets.symmetric(horizontal: 4), padding: EdgeInsets.symmetric(vertical: 10), decoration: BoxDecoration(color: l == "LOBBY" ? Colors.red : Colors.white10, borderRadius: BorderRadius.circular(12)), child: Text(l, textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)))),
-                      ],
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
             Container(
-              width: 155, padding: EdgeInsets.all(10), color: Colors.white.withOpacity(0.05),
-              child: Column(
+              height: 74,
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
                 children: [
-                  Container(width: double.infinity, padding: EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(14)), child: Column(children: [Text("SHADOW PATH", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)), Text("Season 06", style: TextStyle(color: Colors.white70, fontSize: 11))])),
-                  SizedBox(height: 10),
-                  Container(width: double.infinity, padding: EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(12)), child: Text("HERO PASS", textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 12))),
-                  SizedBox(height: 10),
-                  Container(width: double.infinity, padding: EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(12)), child: Text("SHOP", textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 12))),
-                  Spacer(),
-                  GestureDetector(
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => GamePage(hero: hero))),
-                    child: Container(width: double.infinity, padding: EdgeInsets.symmetric(vertical: 18), decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(16)), child: Text("START", textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900))),
-                  ),
-                  SizedBox(height: 8),
-                  Text("HERO CUP - Solo", style: TextStyle(color: Colors.white54, fontSize: 10)),
+                  for (int i = 0; i < HEROES.length; i++)
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => setState(() => selected = i),
+                        child: Container(
+                          margin: EdgeInsets.symmetric(horizontal: 4),
+                          decoration: BoxDecoration(color: i == selected ? HEROES[i]["c"] : Colors.white10, borderRadius: BorderRadius.circular(14), border: Border.all(color: i == selected ? Colors.white : Colors.transparent, width: 2)),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(width: 32, height: 36, child: CustomPaint(painter: NinjaPainter(color: HEROES[i]["c"]))),
+                              Text(HEROES[i]["name"], style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.all(14),
+              child: GestureDetector(
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => GamePage(hero: hero))),
+                child: Container(width: double.infinity, padding: EdgeInsets.symmetric(vertical: 16), decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(16)), child: Text("START - SHADOW VALLEY", textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900))),
               ),
             ),
           ],
@@ -152,34 +167,30 @@ class GamePage extends StatefulWidget {
   State<GamePage> createState() => GameState();
 }
 
-class GameState extends State<GamePage> with SingleTickerProviderStateMixin {
+class GameState extends State<GamePage> {
   double px = 600, py = 600;
-  double camX = 0, camY = 0;
   double joyX = 0, joyY = 0;
-  bool moving = false;
   double runAnim = 0;
-  int hp = 100, kills = 0;
-  String weapon = "Fists";
+  int hp = 100, kills = 0, ammo = 30;
+  bool attacking = false;
+  int showDamage = 0;
+  String weapon = "SHADOW GUN";
   List<Map<String, dynamic>> enemies = [];
   List<Map<String, dynamic>> loots = [];
-  List<Map<String, dynamic>> bullets = [];
   late Timer timer;
-  late AnimationController animCtrl;
 
   @override
   void initState() {
     super.initState();
     hp = widget.hero["hp"];
-    animCtrl = AnimationController(vsync: this, duration: Duration(milliseconds: 300))..repeat(reverse: true);
     Random r = Random();
-    for (int i = 0; i < 7; i++) {
-      enemies.add({"x": 200.0 + r.nextInt(900).toDouble(), "y": 200.0 + r.nextInt(900).toDouble(), "hp": 50});
+    for (int i = 0; i < 6; i++) {
+      enemies.add({"x": 200.0 + r.nextInt(800).toDouble(), "y": 200.0 + r.nextInt(800).toDouble(), "hp": 50, "c": Colors.red.shade900});
     }
     loots = [
-      {"x": 500.0, "y": 400.0, "name": "Katana", "icon": "Katana"},
-      {"x": 800.0, "y": 700.0, "name": "Hero Gun", "icon": "Gun"},
-      {"x": 300.0, "y": 800.0, "name": "Kunai", "icon": "Kunai"},
-      {"x": 900.0, "y": 300.0, "name": "Medkit", "icon": "Med"},
+      {"x": 500.0, "y": 400.0, "name": "SHADOW GUN"},
+      {"x": 800.0, "y": 700.0, "name": "KUNAI"},
+      {"x": 300.0, "y": 800.0, "name": "MEDKIT"},
     ];
     timer = Timer.periodic(Duration(milliseconds: 30), (t) {
       if (!mounted) return;
@@ -189,50 +200,41 @@ class GameState extends State<GamePage> with SingleTickerProviderStateMixin {
         py += joyY * sp;
         px = px.clamp(0, 1200);
         py = py.clamp(0, 1200);
-        moving = joyX.abs() > 0.1 || joyY.abs() > 0.1;
+        bool moving = joyX.abs() > 0.1 || joyY.abs() > 0.1;
         if (moving) runAnim += 0.3;
-        camX = px - 200;
-        camY = py - 150;
         for (var e in enemies) {
           double dx = px - e["x"];
           double dy = py - e["y"];
           double d = sqrt(dx * dx + dy * dy);
-          if (d > 10) { e["x"] += dx / d * 0.8; e["y"] += dy / d * 0.8; }
-          if (d < 50) hp -= 1;
-        }
-        for (var b in bullets) { b["x"] += b["dx"] * 9; b["y"] += b["dy"] * 9; }
-        bullets.removeWhere((b) => b["x"] < 0 || b["x"] > 1200 || b["y"] < 0 || b["y"] > 1200);
-        for (var b in List.from(bullets)) {
-          for (var e in List.from(enemies)) {
-            if ((b["x"] - e["x"]).abs() < 40 && (b["y"] - e["y"]).abs() < 40) {
-              e["hp"] -= 25;
-              bullets.remove(b);
-              if (e["hp"] <= 0) { enemies.remove(e); kills++; }
-              break;
-            }
-          }
+          if (d > 10) { e["x"] += dx / d * 0.7; e["y"] += dy / d * 0.7; }
+          if (d < 60) hp -= 1;
         }
         for (var l in List.from(loots)) {
-          if ((l["x"] - px).abs() < 45 && (l["y"] - py).abs() < 45) {
-            if (l["name"] == "Medkit") {
-              hp = (hp + 30).clamp(0, 100);
-            } else {
-              weapon = l["name"];
-            }
+          if ((l["x"] - px).abs() < 50 && (l["y"] - py).abs() < 50) {
+            if (l["name"] == "MEDKIT") { hp = (hp + 30).clamp(0, 100); } else { weapon = l["name"]; ammo = 30; }
             loots.remove(l);
           }
         }
+        if (showDamage > 0) showDamage--;
         if (hp <= 0) { hp = 0; timer.cancel(); }
       });
     });
   }
 
   @override
-  void dispose() { timer.cancel(); animCtrl.dispose(); super.dispose(); }
+  void dispose() { timer.cancel(); super.dispose(); }
 
-  void shoot(double dx, double dy) {
-    if (dx == 0 && dy == 0) dx = 1;
-    setState(() { bullets.add({"x": px, "y": py, "dx": dx, "dy": dy}); });
+  void doAttack() {
+    setState(() { attacking = true; showDamage = 20; ammo = (ammo - 1).clamp(0, 30); });
+    Future.delayed(Duration(milliseconds: 200), () { if (mounted) setState(() => attacking = false); });
+    setState(() {
+      for (var e in List.from(enemies)) {
+        if ((e["x"] - px).abs() < 180 && (e["y"] - py).abs() < 180) {
+          e["hp"] -= 32;
+          if (e["hp"] <= 0) { enemies.remove(e); kills++; }
+        }
+      }
+    });
   }
 
   void useSkill() {
@@ -240,10 +242,12 @@ class GameState extends State<GamePage> with SingleTickerProviderStateMixin {
       if (widget.hero["name"] == "NOOR") hp = (hp + 30).clamp(0, 100);
       if (widget.hero["name"] == "SHADOW") px += 120;
       if (widget.hero["name"] == "KENGO") {
-        for (var e in enemies) {
-          if ((e["x"] - px).abs() < 120 && (e["y"] - py).abs() < 120) e["hp"] -= 50;
+        for (var e in List.from(enemies)) {
+          if ((e["x"] - px).abs() < 200 && (e["y"] - py).abs() < 200) {
+            e["hp"] -= 50;
+            if (e["hp"] <= 0) { enemies.remove(e); kills++; }
+          }
         }
-        enemies.removeWhere((e) => e["hp"] <= 0);
       }
     });
   }
@@ -251,119 +255,101 @@ class GameState extends State<GamePage> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     if (hp <= 0) {
-      return Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text("GAME OVER", style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900)),
-              Text("Kills: $kills", style: TextStyle(color: Colors.white70)),
-              SizedBox(height: 20),
-              ElevatedButton(onPressed: () => Navigator.pop(context), child: Text("Back to Lobby")),
-            ],
-          ),
-        ),
-      );
+      return Scaffold(backgroundColor: Colors.black, body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text("GAME OVER", style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900)), Text("Kills: $kills", style: TextStyle(color: Colors.white70)), SizedBox(height: 20), ElevatedButton(onPressed: () => Navigator.pop(context), child: Text("Back to Lobby"))])));
     }
     if (enemies.isEmpty) {
-      return Scaffold(
-        backgroundColor: Color(0xFF0B0B12),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text("HERO WIN!", style: TextStyle(color: Colors.amber, fontSize: 42, fontWeight: FontWeight.w900)),
-              Text("Kills: $kills - Weapon: $weapon", style: TextStyle(color: Colors.white, fontSize: 18)),
-              SizedBox(height: 20),
-              ElevatedButton(onPressed: () => Navigator.pop(context), child: Text("Back to Lobby")),
-            ],
-          ),
-        ),
-      );
+      return Scaffold(backgroundColor: Color(0xFF12001F), body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text("HERO WIN!", style: TextStyle(color: Colors.amber, fontSize: 42, fontWeight: FontWeight.w900)), Text("Kills: $kills - $weapon", style: TextStyle(color: Colors.white, fontSize: 18)), SizedBox(height: 20), ElevatedButton(onPressed: () => Navigator.pop(context), child: Text("Back to Lobby"))])));
     }
+    double camX = px - 200;
+    double camY = py - 300;
     return Scaffold(
       backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          Transform(
-            transform: Matrix4.identity()..setEntry(3, 2, 0.001)..rotateX(0.45),
-            alignment: Alignment.center,
-            child: Container(
+      body: SafeArea(
+        child: Stack(
+          children: [
+            // خريطة عدلة - مش مايلة - ميكس ليل + غروب
+            Container(
               width: double.infinity,
               height: double.infinity,
-              color: Color(0xFF0F2A1A),
+              decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF2A0033), Color(0xFFFF6D00), Color(0xFF1A3A1A)], begin: Alignment.topCenter, end: Alignment.bottomCenter)),
               child: Stack(
                 children: [
-                  for (int i = 0; i < 20; i++)
-                    Positioned(
-                      left: (i * 173) % 1200 - camX * 0.5,
-                      top: (i * 211) % 1200 - camY * 0.5,
-                      child: Container(width: 60, height: 60, decoration: BoxDecoration(color: Colors.green.withOpacity(0.15), border: Border.all(color: Colors.green.withOpacity(0.2)))),
-                    ),
+                  for (int i = 0; i < 12; i++)
+                    Positioned(left: (i * 173) % 1200 - camX * 0.5, top: 100 + (i * 211) % 800 - camY * 0.5, child: Container(width: 70, height: 70, decoration: BoxDecoration(color: Colors.pink.withOpacity(0.4), shape: BoxShape.circle))),
                   for (var l in loots)
-                    Positioned(
-                      left: l["x"] - camX,
-                      top: l["y"] - camY,
-                      child: Column(
-                        children: [
-                          Container(width: 50, height: 50, decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(12)), child: Center(child: Text(l["icon"], style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)))),
-                          Text(l["name"], style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                    ),
+                    Positioned(left: l["x"] - camX, top: l["y"] - camY, child: Column(children: [Container(width: 48, height: 48, decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white, width: 2)), child: Center(child: Text(l["name"] == "MEDKIT" ? "+" : "W", style: TextStyle(fontWeight: FontWeight.w900)))), Text(l["name"], style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold))])),
                   for (var e in enemies)
                     Positioned(
-                      left: e["x"] - camX,
-                      top: e["y"] - camY,
-                      child: Container(width: 55, height: 80, decoration: BoxDecoration(color: Colors.red.shade900, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white, width: 2)), child: Center(child: Text("ENEMY", style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)))),
+                      left: e["x"] - camX, top: e["y"] - camY,
+                      child: Column(children: [
+                        Container(width: 40, height: 6, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(10)), child: FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: e["hp"] / 50, child: Container(color: Colors.red))),
+                        Container(width: 45, height: 55, child: CustomPaint(painter: NinjaPainter(color: Colors.red.shade900, isEnemy: true))),
+                      ]),
                     ),
-                  Positioned(
-                    left: px - camX - 35,
-                    top: py - camY - 55,
-                    child: Transform.rotate(
-                      angle: moving ? widget.hero["tilt"] : 0,
-                      child: Transform.translate(
-                        offset: Offset(0, moving ? sin(runAnim) * 4 : 0),
-                        child: Image.asset(widget.hero["img"], width: 70, height: 110, fit: BoxFit.contain),
-                      ),
-                    ),
-                  ),
-                  for (var b in bullets)
-                    Positioned(left: b["x"] - camX, top: b["y"] - camY, child: Container(width: 12, height: 6, color: Colors.yellow)),
                 ],
               ),
             ),
-          ),
-          Positioned(
-            top: 10, left: 12, right: 12,
-            child: Row(
-              children: [
-                Container(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)), child: Text("HP $hp | Kills $kills | ${widget.hero["name"]} | $weapon", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12))),
-                Spacer(),
-                Container(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)), child: Text("Alive ${enemies.length}", style: TextStyle(color: Colors.white, fontSize: 12))),
-              ],
+            // البطل كبير قريب من ورا - في النص من تحت
+            Positioned(
+              bottom: 150,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Transform.translate(
+                  offset: Offset(0, (joyX.abs() > 0.1 || joyY.abs() > 0.1) ? sin(runAnim) * 4 : 0),
+                  child: Column(
+                    children: [
+                      if (showDamage > 0) Text("128", style: TextStyle(color: Colors.redAccent, fontSize: 28, fontWeight: FontWeight.w900, shadows: [Shadow(color: Colors.white, blurRadius: 10)])),
+                      if (attacking) Container(width: 180, height: 6, decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10), boxShadow: [BoxShadow(color: Colors.red, blurRadius: 12)])),
+                      Container(width: 130, height: 170, child: CustomPaint(painter: NinjaPainter(color: widget.hero["c"], attacking: attacking))),
+                      Container(width: 80, height: 10, decoration: BoxDecoration(color: Colors.black45, borderRadius: BorderRadius.circular(10))),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ),
-          Positioned(
-            bottom: 20, left: 20,
-            child: GestureDetector(
-              onPanUpdate: (d) { setState(() { joyX = (d.delta.dx / 20).clamp(-1.0, 1.0); joyY = (d.delta.dy / 20).clamp(-1.0, 1.0); }); },
-              onPanEnd: (_) => setState(() { joyX = 0; joyY = 0; }),
-              child: Container(width: 120, height: 120, decoration: BoxDecoration(color: Colors.white24, shape: BoxShape.circle, border: Border.all(color: Colors.white54, width: 2)), child: Center(child: Container(width: 50, height: 50, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle)))),
+            // HUD فوق - متباعد
+            Positioned(
+              top: 8, left: 12, right: 12,
+              child: Row(
+                children: [
+                  Container(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)), child: Text("${widget.hero["name"]}  HP $hp", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12))),
+                  SizedBox(width: 8),
+                  Container(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)), child: Text("Remaining ${enemies.length}  |  Kills $kills", style: TextStyle(color: Colors.white, fontSize: 12))),
+                  Spacer(),
+                  Container(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.purple.withOpacity(0.7), borderRadius: BorderRadius.circular(12)), child: Text("SHADOW VALLEY", style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold))),
+                ],
+              ),
             ),
-          ),
-          Positioned(
-            bottom: 20, right: 20,
-            child: Row(
-              children: [
-                GestureDetector(onTap: useSkill, child: Container(width: 60, height: 60, decoration: BoxDecoration(color: Colors.purple, shape: BoxShape.circle), child: Center(child: Text("SKILL", style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold))))),
-                SizedBox(width: 10),
-                GestureDetector(onTap: () => shoot(joyX, joyY), child: Container(width: 75, height: 75, decoration: BoxDecoration(color: Colors.red, shape: BoxShape.circle), child: Icon(Icons.gps_fixed, color: Colors.white, size: 32))),
-              ],
+            // سلاح + ذخيرة
+            Positioned(
+              top: 48, left: 12,
+              child: Container(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(12)), child: Text("$weapon  $ammo / 120  AUTO", style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold))),
             ),
-          ),
-        ],
+            // جويستيك - شمال لوحده
+            Positioned(
+              bottom: 24, left: 16,
+              child: GestureDetector(
+                onPanUpdate: (d) { setState(() { joyX = (d.delta.dx / 20).clamp(-1.0, 1.0); joyY = (d.delta.dy / 20).clamp(-1.0, 1.0); }); },
+                onPanEnd: (_) => setState(() { joyX = 0; joyY = 0; }),
+                child: Container(width: 120, height: 120, decoration: BoxDecoration(color: Colors.white24, shape: BoxShape.circle, border: Border.all(color: Colors.white54, width: 2)), child: Center(child: Container(width: 50, height: 50, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle)))),
+              ),
+            ),
+            // ازرار يمين - متباعدة مش فوق بعض
+            Positioned(
+              bottom: 24, right: 16,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  GestureDetector(onTap: useSkill, child: Container(width: 56, height: 56, decoration: BoxDecoration(color: Colors.purple, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)), child: Center(child: Text("SKILL", style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold))))),
+                  SizedBox(height: 16),
+                  GestureDetector(onTap: doAttack, child: Container(width: 84, height: 84, decoration: BoxDecoration(color: Colors.red, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)), child: Center(child: Text("ATTACK", style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900))))),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
